@@ -1,3 +1,20 @@
+ssh superadmin@100.67.188.50
+
+sudo apt update
+sudo apt install -y git python3 python3-venv
+git clone <your-repository-url>
+cd <repository-folder>
+
+bash scripts/bootstrap.sh
+source .venv/bin/activate
+scripts/validate.sh
+
+git clone https://github.com/neetu-goel-2009/home-server.git
+cd home-server/
+
+ansible-playbook playbooks/01-base-server.yml --check --diff -k --ask-become-pass
+
+
 # Home Server Infrastructure as Code
 
 Ansible project for staged setup of an Ubuntu home server. It manages base packages, SSH/Tailscale/UFW, Docker Compose services, private PostgreSQL, daily verified backups, Caddy/Cloudflare Tunnel, monitoring and an opt-in Ollama service.
@@ -29,9 +46,9 @@ See [architecture](docs/architecture.md), [storage layout](docs/storage-layout.m
 ## Bootstrap and configure
 
 ```bash
-scripts/bootstrap.sh
+bash scripts/bootstrap.sh
 source .venv/bin/activate
-scripts/validate.sh
+bash scripts/validate.sh
 ```
 
 Set `ansible_host` in `inventory/hosts.yml`, review `inventory/group_vars/all.yml`, copy the example secrets file, replace placeholders and encrypt it:
@@ -45,16 +62,16 @@ ansible-vault edit secrets/vault.yml
 Run one numbered stage at a time. First review its check-mode diff:
 
 ```bash
-scripts/deploy.sh discover --check
-scripts/deploy.sh storage --check
+bash scripts/deploy.sh discover --check
+bash scripts/deploy.sh storage --check
 ```
 
 After reviewing a stage's actions and risks, apply only that stage:
 
 ```bash
-scripts/deploy.sh storage --apply
-scripts/deploy.sh base --check
-scripts/deploy.sh base --apply
+bash scripts/deploy.sh storage --apply
+bash scripts/deploy.sh base --check
+bash scripts/deploy.sh base --apply
 ```
 
 See [the stage table](docs/installation.md#stage-sequence) for each command, risk and validation. Stage 4 enables default-deny inbound UFW after allowing SSH on `tailscale0`. Stage 5 configures Docker and restarts it. Stage 6 pulls PostgreSQL and starts its container. Stage 8 leaves Cloudflare disabled until account setup is complete. Stage 10 keeps Ollama disabled unless explicitly enabled in group vars; no model is downloaded.
@@ -62,10 +79,10 @@ See [the stage table](docs/installation.md#stage-sequence) for each command, ris
 ## Common operations
 
 ```bash
-scripts/deploy.sh postgresql --check       # preview a single stage
-scripts/backup-now.sh                      # trigger an immediate backup
-scripts/health-check.sh                    # remote host/container summary
-scripts/test-docker.sh                     # pulls/runs hello-world after Docker setup
+bash scripts/deploy.sh postgresql --check       # preview a single stage
+bash scripts/backup-now.sh                      # trigger an immediate backup
+bash scripts/health-check.sh                    # remote host/container summary
+bash scripts/test-docker.sh                     # pulls/runs hello-world after Docker setup
 sudo /usr/local/sbin/verify-home-server-postgresql-backup /srv/backups/postgresql/DB_TIMESTAMP.dump
 ```
 
