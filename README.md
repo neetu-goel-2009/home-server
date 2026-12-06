@@ -68,6 +68,11 @@ bash scripts/deploy.sh storage --check
 
 After reviewing a stage's actions and risks, apply only that stage:
 
+bash scripts/deploy.sh storage --apply
+bash scripts/deploy.sh base --apply
+bash scripts/deploy.sh security --apply
+bash scripts/deploy.sh docker --apply
+
 ```bash
 bash scripts/deploy.sh storage --apply
 bash scripts/deploy.sh base --check

@@ -35,6 +35,8 @@
     name: systemd-timesyncd
     state: started
     enabled: true
+  # A fresh-host check run does not install systemd-timesyncd first.
+  when: not ansible_check_mode
 - name: Configure automatic security updates
   ansible.builtin.copy:
     dest: /etc/apt/apt.conf.d/20auto-upgrades

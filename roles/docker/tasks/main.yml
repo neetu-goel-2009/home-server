@@ -66,6 +66,9 @@
     update_cache: true
     name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
     state: present
+  # The Docker apt repository is only predicted in check mode, so apt cannot
+  # resolve docker-ce on a fresh host until the apply run has configured it.
+  when: not ansible_check_mode
 - name: Configure Docker storage and log rotation
   ansible.builtin.template:
     src: daemon.json.j2
@@ -81,6 +84,8 @@
     name: docker
     state: started
     enabled: true
+  # On a fresh host the Docker service does not exist until packages are installed.
+  when: not ansible_check_mode
 - name: Inspect application networks
   ansible.builtin.command: "docker network inspect {{ item.name }}"
   loop: "{{ docker_networks }}"
