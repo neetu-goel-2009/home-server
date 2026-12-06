@@ -40,3 +40,5 @@
     daemon_reload: true
     enabled: true
     state: started
+  # On a fresh host the timer unit is only predicted by template check mode.
+  when: not ansible_check_mode
