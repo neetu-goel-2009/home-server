@@ -59,3 +59,6 @@
     state: present
     pull: missing
   no_log: false
+  # Check mode predicts the directory and Compose files but does not create them,
+  # so the Compose module cannot inspect a fresh project directory yet.
+  when: not ansible_check_mode
