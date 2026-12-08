@@ -10,6 +10,7 @@ services:
       - "{{ ollama_data_dir }}:/models"
     environment:
       OLLAMA_MODELS: /models
+      OLLAMA_CONTEXT_LENGTH: "2048"
     mem_limit: {{ ollama_container_memory_limit }}
     cpus: {{ ollama_container_cpus }}
     logging:

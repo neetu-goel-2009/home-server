@@ -3,14 +3,22 @@
   ansible.builtin.debug:
     msg: "Ollama is disabled. Enable it only after reviewing host memory, model size, storage and network exposure."
   when: not (ollama_enabled | bool)
+- name: Set Ollama host memory requirement for selected models
+  ansible.builtin.set_fact:
+    ollama_required_ram_mb: >-
+      {{ 24576 if (ollama_models | select('search', '(12b|14b)') | list | length > 0)
+         else (3072 if (ollama_models | select('search', '0\\.6b') | list | length == ollama_models | length)
+         else (4096 if (ollama_models | select('search', '1\\.7b') | list | length == ollama_models | length)
+         else 16384) }}
+  when: ollama_enabled | bool
 - name: Require a model choice and adequate system memory
   ansible.builtin.assert:
     that:
       - ollama_models | length > 0
-      - ollama_allow_underpowered_host | bool or (ansible_memtotal_mb | int >= (24576 if (ollama_models | select('search', '(12b|14b)') | list | length > 0) else 16384))
+      - ollama_allow_underpowered_host | bool or (ansible_memtotal_mb | int >= ollama_required_ram_mb | int)
     fail_msg: >-
       Ollama model install requires a non-empty ollama_models list and at least
-      {{ '24576' if (ollama_models | select('search', '(12b|14b)') | list | length > 0) else '16384' }} MiB RAM
+      {{ ollama_required_ram_mb }} MiB RAM
       for the selected model tier. This server has {{ ansible_memtotal_mb }} MiB.
       Use a better-equipped Linux host or explicitly override the RAM guard after review.
   when: ollama_enabled | bool
@@ -65,7 +73,7 @@
   loop: "{{ ollama_models }}"
   when:
     - ollama_enabled | bool
-    - (ollama_installed_models.stdout | default('')) is not search('(?m)^' ~ (item | regex_escape) ~ '\\s')
+    - (ollama_installed_models.stdout | default('')) is not search('(?m)^' ~ (item | regex_escape) ~ '\s')
 - name: Check for an existing Ollama Compose project when disabled
   ansible.builtin.stat:
     path: /etc/home-server/ollama-compose.yml
