@@ -1,5 +1,5 @@
 ---
-- name: Keep Ollama disabled until hardware suitability and model choice are approved
+- name: Explain when Ollama is disabled
   ansible.builtin.debug:
     msg: "Ollama is disabled. Enable it only after reviewing host memory, model size, storage and network exposure."
   when: not (ollama_enabled | bool)
