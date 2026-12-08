@@ -1,8 +1,19 @@
 ---
 - name: Keep Ollama disabled until hardware suitability and model choice are approved
   ansible.builtin.debug:
-    msg: "Ollama is disabled. This host has 3.2 GiB RAM, a two-core i3-2120 and integrated graphics; no model will be downloaded."
+    msg: "Ollama is disabled. Enable it only after reviewing host memory, model size, storage and network exposure."
   when: not (ollama_enabled | bool)
+- name: Require a model choice and adequate system memory
+  ansible.builtin.assert:
+    that:
+      - ollama_models | length > 0
+      - ollama_allow_underpowered_host | bool or (ansible_memtotal_mb | int >= (24576 if (ollama_models | select('search', '(12b|14b)') | list | length > 0) else 16384))
+    fail_msg: >-
+      Ollama model install requires a non-empty ollama_models list and at least
+      {{ '24576' if (ollama_models | select('search', '(12b|14b)') | list | length > 0) else '16384' }} MiB RAM
+      for the selected model tier. This server has {{ ansible_memtotal_mb }} MiB.
+      Use a better-equipped Linux host or explicitly override the RAM guard after review.
+  when: ollama_enabled | bool
 - name: Create Ollama persistent directory
   ansible.builtin.file:
     path: "{{ ollama_data_dir }}"
@@ -34,6 +45,27 @@
     state: present
     pull: missing
   when: ollama_enabled | bool
+- name: Wait for Ollama API
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ ollama_port }}/api/tags"
+    status_code: 200
+  register: ollama_api_check
+  retries: 20
+  delay: 3
+  until: ollama_api_check.status == 200
+  when: ollama_enabled | bool
+- name: List installed Ollama models
+  ansible.builtin.command: docker exec ollama ollama list
+  register: ollama_installed_models
+  changed_when: false
+  when: ollama_enabled | bool
+- name: Download selected Ollama models
+  ansible.builtin.command:
+    argv: [docker, exec, ollama, ollama, pull, "{{ item }}"]
+  loop: "{{ ollama_models }}"
+  when:
+    - ollama_enabled | bool
+    - (ollama_installed_models.stdout | default('')) is not search('(?m)^' ~ (item | regex_escape) ~ '\\s')
 - name: Check for an existing Ollama Compose project when disabled
   ansible.builtin.stat:
     path: /etc/home-server/ollama-compose.yml

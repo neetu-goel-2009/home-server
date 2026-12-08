@@ -10,8 +10,8 @@ services:
       - "{{ ollama_data_dir }}:/models"
     environment:
       OLLAMA_MODELS: /models
-    mem_limit: 2g
-    cpus: 2.0
+    mem_limit: {{ ollama_container_memory_limit }}
+    cpus: {{ ollama_container_cpus }}
     logging:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}

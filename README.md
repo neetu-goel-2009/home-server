@@ -79,7 +79,7 @@ bash scripts/deploy.sh base --check
 bash scripts/deploy.sh base --apply
 ```
 
-See [the stage table](docs/installation.md#stage-sequence) for each command, risk and validation. Stage 4 enables default-deny inbound UFW after allowing SSH on `tailscale0`. Stage 5 configures Docker and restarts it. Stage 6 pulls PostgreSQL and starts its container. Stage 8 leaves Cloudflare disabled until account setup is complete. Stage 10 keeps Ollama disabled unless explicitly enabled in group vars; no model is downloaded.
+See [the stage table](docs/installation.md#stage-sequence) for each command, risk and validation. Stage 4 enables default-deny inbound UFW after allowing SSH on `tailscale0`. Stage 5 configures Docker and restarts it. Stage 6 pulls PostgreSQL and starts its container. Stage 8 leaves Cloudflare disabled until account setup is complete. Stage 10 keeps Ollama disabled unless explicitly enabled in group vars; it then downloads configured missing models after its memory gate passes.
 
 ## Common operations
 

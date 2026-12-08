@@ -60,10 +60,15 @@ monitoring_config_dir: /etc/home-server/monitoring
 monitoring_data_dir: /srv/data/monitoring
 
 ollama_enabled: false
-ollama_image: ollama/ollama:0.40.15
+ollama_image: ollama/ollama:0.40.21
 ollama_data_dir: "{{ storage_paths.ollama }}"
 ollama_bind_address: 127.0.0.1
 ollama_port: 11434
+ollama_models:
+  - qwen3:8b
+ollama_container_memory_limit: 26g
+ollama_container_cpus: 4.0
+ollama_allow_underpowered_host: false
 
 ssh_allowed_users: [superadmin]
 ssh_disable_password_authentication: false

@@ -40,7 +40,21 @@ Review the plan and risks before each stage. `scripts/deploy.sh STAGE --check` r
 | 7. Backups | `scripts/deploy.sh backup --check` then `--apply` | Installs a root-only script and daily systemd timer at 02:30, keeps at most 30 completed daily sets, writes logs/metrics. |
 | 8. Web and tunnel | `scripts/deploy.sh networking --check` then `--apply` | Starts Caddy and placeholder Nginx sites for `365code.in` and `harimaati.com`. Tunnel stays disabled until Cloudflare login, tunnel creation, DNS and token setup are complete. Public HTTPS needs Cloudflare edge TLS/HTTPS settings. |
 | 9. Monitoring | `scripts/deploy.sh monitoring --check` then `--apply` | Starts Uptime Kuma on the configured Tailscale IP, private Prometheus and node-exporter. Configure website/PostgreSQL monitors in Kuma after deployment. |
-| 10. Ollama | `scripts/deploy.sh ollama --check` then `--apply` | Disabled by default. Review RAM/storage and model size first, then explicitly enable the role. The playbook never downloads a model. |
+| 10. Ollama | `scripts/deploy.sh ollama --check` then `--apply` | Disabled by default. Set `ollama_enabled: true` and choose `ollama_models` in group vars. The role checks the configured RAM minimum, starts Ollama, and pulls missing models into `/srv/data/ollama`. |
+
+### Medium local models (7B–14B)
+
+Stage 10 uses Ollama in Docker and binds its API to loopback (`127.0.0.1:11434`). The default model is `qwen3:8b`; alternatives include `qwen3:14b` and `gemma4:12b`. Confirm the available RAM, GPU VRAM (if using GPU acceleration), and free disk space before applying. As a practical starting point, configure at least 16 GiB system RAM for an 8B model and 24 GiB for 12B–14B, plus roughly 20–30 GiB free disk for model files and headroom. CPU-only inference works but will be slower. The existing HP Compaq target has 3.2 GiB RAM and is deliberately blocked by the default guard; target a capable Linux machine by updating `inventory/hosts.yml`.
+
+Edit `inventory/group_vars/all.yml`, set `ollama_enabled: true`, select the desired tag, then preview and apply only Stage 10:
+
+```yaml
+ollama_enabled: true
+ollama_models:
+  - qwen3:8b
+```
+
+For `qwen3:14b` or `gemma4:12b`, change the list accordingly; the role raises its RAM gate to 24 GiB when a 12B/14B tag is selected. The first apply downloads several GiB and can take a while. To access Ollama remotely, keep the loopback binding and use an SSH tunnel rather than exposing port 11434 publicly. Model tags are maintained by Ollama; check the [Ollama Qwen3 library](https://ollama.com/library/qwen3) and [Gemma 4 library](https://ollama.com/library/gemma4) when selecting a tag.
 
 The approved Stage 2 layout is on the same physical disk as Ubuntu. PostgreSQL and local backups therefore share a disk failure risk. Stage 4 changes firewall policy and stage 5 restarts Docker; review each diff and maintain the current Tailscale session. Do not run all stages together.
 
