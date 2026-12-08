@@ -12,11 +12,11 @@
   ansible.builtin.assert:
     that:
       - ollama_models | length > 0
-      - ollama_allow_underpowered_host | bool or (ansible_memtotal_mb | int >= ollama_required_ram_mb | int)
+      - ollama_allow_underpowered_host | bool or (ansible_facts['memtotal_mb'] | int >= ollama_required_ram_mb | int)
     fail_msg: >-
       Ollama model install requires a non-empty ollama_models list and at least
       {{ ollama_required_ram_mb }} MiB RAM
-      for the selected model tier. This server has {{ ansible_memtotal_mb }} MiB.
+      for the selected model tier. This server has {{ ansible_facts['memtotal_mb'] }} MiB.
       Use a better-equipped Linux host or explicitly override the RAM guard after review.
   when: ollama_enabled | bool
 - name: Create Ollama persistent directory
@@ -43,13 +43,21 @@
     group: root
     mode: '0640'
   when: ollama_enabled | bool
+- name: Note Ollama Compose deployment during check mode
+  ansible.builtin.debug:
+    msg: "Check mode previews the Compose template only. Container startup and model download happen during --apply."
+  when:
+    - ollama_enabled | bool
+    - ansible_check_mode
 - name: Deploy Ollama without downloading any model
   community.docker.docker_compose_v2:
     project_src: /etc/home-server
     files: [ollama-compose.yml]
     state: present
     pull: missing
-  when: ollama_enabled | bool
+  when:
+    - ollama_enabled | bool
+    - not ansible_check_mode
 - name: Wait for Ollama API
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ ollama_port }}/api/tags"
@@ -58,18 +66,23 @@
   retries: 20
   delay: 3
   until: ollama_api_check.status == 200
-  when: ollama_enabled | bool
+  when:
+    - ollama_enabled | bool
+    - not ansible_check_mode
 - name: List installed Ollama models
   ansible.builtin.command: docker exec ollama ollama list
   register: ollama_installed_models
   changed_when: false
-  when: ollama_enabled | bool
+  when:
+    - ollama_enabled | bool
+    - not ansible_check_mode
 - name: Download selected Ollama models
   ansible.builtin.command:
     argv: [docker, exec, ollama, ollama, pull, "{{ item }}"]
   loop: "{{ ollama_models }}"
   when:
     - ollama_enabled | bool
+    - not ansible_check_mode
     - (ollama_installed_models.stdout | default('')) is not search('(?m)^' ~ (item | regex_escape) ~ '\s')
 - name: Check for an existing Ollama Compose project when disabled
   ansible.builtin.stat:
