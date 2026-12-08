@@ -66,6 +66,13 @@ ollama_bind_address: 127.0.0.1
 ollama_port: 11434
 ollama_models:
   - qwen3:0.6b
+ollama_model_min_ram_mb:
+  'qwen3:0.6b': 3072
+  'qwen3:1.7b': 4096
+  'qwen3:4b': 8192
+  'qwen3:8b': 16384
+  'qwen3:14b': 24576
+  'gemma4:12b': 24576
 ollama_container_memory_limit: 1200m
 ollama_container_cpus: 2.0
 ollama_allow_underpowered_host: false

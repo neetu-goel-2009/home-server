@@ -5,11 +5,8 @@
   when: not (ollama_enabled | bool)
 - name: Set Ollama host memory requirement for selected models
   ansible.builtin.set_fact:
-    ollama_required_ram_mb: >-
-      {{ 24576 if (ollama_models | select('search', '(12b|14b)') | list | length > 0)
-         else (3072 if (ollama_models | select('search', '0\\.6b') | list | length == ollama_models | length)
-         else (4096 if (ollama_models | select('search', '1\\.7b') | list | length == ollama_models | length)
-         else 16384) }}
+    ollama_required_ram_mb: "{{ [ollama_required_ram_mb | default(0) | int, ollama_model_min_ram_mb[item] | default(16384) | int] | max }}"
+  loop: "{{ ollama_models }}"
   when: ollama_enabled | bool
 - name: Require a model choice and adequate system memory
   ansible.builtin.assert:

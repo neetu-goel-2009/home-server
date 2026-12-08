@@ -54,7 +54,7 @@ ollama_models:
   - qwen3:8b
 ```
 
-Do not change to a larger tag on this host. If you later target a stronger server, the role uses a 16 GiB RAM gate for 8B and other model sizes, 24 GiB for 12B/14B, and 4 GiB for Qwen3 1.7B. The first apply downloads the model and can take a while. To access Ollama remotely, keep the loopback binding and use an SSH tunnel rather than exposing port 11434 publicly. Check the [Ollama Qwen3 library](https://ollama.com/library/qwen3) for current model tags and file sizes.
+Do not change to a larger tag on this host. The role maps known model tags to RAM minimums (unknown tags default to 16 GiB); update `ollama_model_min_ram_mb` if you add a model. The first apply downloads the model and can take a while. To access Ollama remotely, keep the loopback binding and use an SSH tunnel rather than exposing port 11434 publicly. Check the [Ollama Qwen3 library](https://ollama.com/library/qwen3) for current model tags and file sizes.
 
 The approved Stage 2 layout is on the same physical disk as Ubuntu. PostgreSQL and local backups therefore share a disk failure risk. Stage 4 changes firewall policy and stage 5 restarts Docker; review each diff and maintain the current Tailscale session. Do not run all stages together.
 
