@@ -49,7 +49,9 @@
     project_src: "{{ cloudflare_tunnel_config_dir }}"
     state: present
     pull: missing
-  when: cloudflare_tunnel_enabled | bool
+  when:
+    - cloudflare_tunnel_enabled | bool
+    - not ansible_check_mode
 - name: Check for a previously rendered Cloudflare Compose project
   ansible.builtin.stat:
     path: "{{ cloudflare_tunnel_config_dir }}/compose.yml"
