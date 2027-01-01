@@ -1,0 +1,13 @@
+---
+- name: Reload Caddy configuration
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - caddy
+      - caddy
+      - reload
+      - --config
+      - /etc/caddy/Caddyfile
+  changed_when: false
+  when: not ansible_check_mode
