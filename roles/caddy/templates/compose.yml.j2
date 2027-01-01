@@ -23,7 +23,7 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
-  {% for site in website_sites %}
+{% for site in website_sites %}
   {{ site.upstream.split(':')[0] }}:
     image: "{{ site.image }}"
     container_name: "{{ site.upstream.split(':')[0] }}"
@@ -44,7 +44,7 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
-  {% endfor %}
+{% endfor %}
 networks:
   home-proxy:
     external: true
