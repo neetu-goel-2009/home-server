@@ -1,6 +1,6 @@
 # Publish websites through Cloudflare Tunnel
 
-The networking stage is configured for two placeholder sites: `365code.in` is served by the `site1` Nginx container, and `harimaati.com` by `site2`. Caddy routes on the HTTP Host header. Cloudflare terminates public HTTPS and sends requests through the remotely managed tunnel to `http://caddy:80` on the private Docker network. This requires no router port forwarding or public web ports on the server.
+The networking stage is configured for three placeholder sites: `365code.in` is served by the `site1` Nginx container, `harimaati.com` by `site2`, and `tallyxpert.com` by `site3`. Caddy routes on the HTTP Host header. Cloudflare terminates public HTTPS and sends requests through the remotely managed tunnel to `http://caddy:80` on the private Docker network. This requires no router port forwarding or public web ports on the server.
 
 ## Configure Cloudflare
 
@@ -12,15 +12,16 @@ The networking stage is configured for two placeholder sites: `365code.in` is se
    |---|---|
    | `365code.in` | `http://caddy:80` |
    | `harimaati.com` | `http://caddy:80` |
+   | `tallyxpert.com` | `http://caddy:80` |
 
-   Cloudflare creates/uses the DNS records for the tunnel. Do not point these records at the home's public IP. If you also want `www` hostnames, add them as separate published routes and add them to both Ansible hostname lists first.
+   Cloudflare creates/uses the DNS records for the tunnel. Remove any old root `A` or `AAAA` records that point to a previous host, such as GoDaddy parking, and do not point records at the home's public IP. If you also want `www` hostnames, add them as separate published routes and add them to both Ansible hostname lists first.
 4. Set the zone's SSL/TLS mode to **Full** (the origin is reached over the tunnel); enable **Always Use HTTPS** if desired. Cloudflare serves the public certificate.
 5. Copy the tunnel token from Cloudflare. Treat it as a password.
 
 ## Configure and deploy the server
 
 1. Check `website_sites` and `cloudflare_tunnel_ingress` in `inventory/group_vars/all.yml`. Keep the hostname sets identical. Change the `image` values to pinned images for real applications, and set each private upstream to the application service and port on `home-proxy`. The current Nginx sites are placeholders.
-2. Install the actual static site files on the server under `/srv/data/apps/site1` and `/srv/data/apps/site2` (these directories are mounted read-only into Nginx). The networking role creates a sample `index.html` only if no index exists. For dynamic apps, replace the Nginx service definition in `roles/caddy/templates/compose.yml.j2` with the app's Compose service and set the matching `website_sites[].upstream`; do not publish host ports.
+2. Install the actual static site files on the server under `/srv/data/apps/site1`, `/srv/data/apps/site2`, and `/srv/data/apps/site3` (these directories are mounted read-only into Nginx). The networking role creates a sample `index.html` only if no index exists. For dynamic apps, replace the Nginx service definition in `roles/caddy/templates/compose.yml.j2` with the app's Compose service and set the matching `website_sites[].upstream`; do not publish host ports.
 3. Copy and encrypt the Vault file, then store the tunnel token there:
 
    ```bash
@@ -48,8 +49,8 @@ The networking stage is configured for two placeholder sites: `365code.in` is se
 
 ## Verify
 
-- In Cloudflare, confirm the tunnel connector is **Healthy** and both published routes target `http://caddy:80`.
-- From a device outside the home network, open `https://365code.in` and `https://harimaati.com`; check that each shows the intended, distinct site and a valid certificate.
+- In Cloudflare, confirm the tunnel connector is **Healthy** and all three published routes target `http://caddy:80`.
+- From a device outside the home network, open `https://365code.in`, `https://harimaati.com`, and `https://tallyxpert.com`; check that each shows the intended, distinct site and a valid certificate.
 - On the server, `docker compose -f /etc/home-server/caddy/compose.yml ps` and `docker compose -f /etc/home-server/cloudflared/compose.yml logs --tail=100` can help diagnose service or route errors.
 - Confirm the router has no inbound 80/443 forwarding configured and that PostgreSQL, Ollama, and SSH are not published publicly.
 

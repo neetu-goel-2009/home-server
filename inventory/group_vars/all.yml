@@ -44,10 +44,12 @@ cloudflare_tunnel_token_file: /etc/home-server/cloudflared/tunnel-token
 cloudflare_tunnel_ingress:
   - {hostname: 365code.in, service: "http://caddy:80"}
   - {hostname: harimaati.com, service: "http://caddy:80"}
+  - {hostname: tallyxpert.com, service: "http://caddy:80"}
 
 website_sites:
   - {hostname: 365code.in, upstream: "site1:80", image: nginx:1.31.8-alpine}
   - {hostname: harimaati.com, upstream: "site2:80", image: nginx:1.31.8-alpine}
+  - {hostname: tallyxpert.com, upstream: "site3:80", image: nginx:1.31.8-alpine}
 caddy_image: caddy:2.11.9-alpine
 caddy_config_dir: /etc/home-server/caddy
 
