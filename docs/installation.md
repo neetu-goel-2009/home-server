@@ -77,6 +77,8 @@ Review image and package updates, read the release notes, take and verify a back
 
 Add an entry to `website_sites` in group vars with its hostname, private upstream and pinned image. Add the hostname to `cloudflare_tunnel_ingress` and create its DNS/tunnel route in Cloudflare. Put application files under `/srv/data/apps/<site>`. Run check mode and review generated Compose/Caddy config before applying the networking stage. Never publish the app, database or admin port directly.
 
+For the current two domains, Cloudflare setup, Vault token handling and end-to-end verification, follow [Publish websites through Cloudflare Tunnel](public-websites.md).
+
 ## Migration
 
 Install the same controller tools, update inventory and environment variables for the new host, and run discovery first. Compare hardware/storage and approve a new storage proposal. Copy encrypted Vault data securely, restore verified PostgreSQL backups, then deploy one stage at a time. Do not copy `/etc/fstab` disk identifiers blindly. Change the monitoring Tailscale IP and Cloudflare routing as needed.

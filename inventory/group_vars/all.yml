@@ -37,7 +37,7 @@ postgresql_backup_retention_days: 30
 postgresql_backup_container: home-postgres
 
 # Cloudflare account login, tunnel creation and DNS remain manual.
-cloudflare_tunnel_enabled: false
+cloudflare_tunnel_enabled: true
 cloudflare_tunnel_config_dir: /etc/home-server/cloudflared
 cloudflare_tunnel_image: cloudflare/cloudflared:2026.10.7
 cloudflare_tunnel_token_file: /etc/home-server/cloudflared/tunnel-token

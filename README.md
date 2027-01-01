@@ -27,6 +27,8 @@ The approved initial layout creates dedicated directories on the existing Ubuntu
 
 See [architecture](docs/architecture.md), [storage layout](docs/storage-layout.md), [security](docs/security.md), [monitoring](docs/monitoring.md), [backup and restore](docs/backup-and-restore.md), [PostgreSQL administration](docs/postgresql-admin.md), [installation](docs/installation.md), [troubleshooting](docs/troubleshooting.md) and the [deployment checklist](docs/checklist.md).
 
+For the Cloudflare Tunnel setup, domain routing, deployment commands and external verification steps, see [publishing websites](docs/public-websites.md).
+
 ## Project map
 
 - `inventory/`: host connection and environment variables.

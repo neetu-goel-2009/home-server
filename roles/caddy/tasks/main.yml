@@ -1,4 +1,13 @@
 ---
+- name: Validate website and tunnel hostname configuration
+  ansible.builtin.assert:
+    that:
+      - website_sites | map(attribute='hostname') | list | unique | list | length == website_sites | length
+      - cloudflare_tunnel_ingress | map(attribute='hostname') | list | sort == website_sites | map(attribute='hostname') | list | sort
+      - website_sites | length > 0
+    fail_msg: >-
+      Website hostnames must be unique, and Cloudflare tunnel ingress must contain
+      exactly the same hostname set as website_sites.
 - name: Ensure Caddy configuration directory exists
   ansible.builtin.file:
     path: "{{ caddy_config_dir }}"
